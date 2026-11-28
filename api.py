@@ -281,6 +281,23 @@ def nearest_city(lat: float, lon: float):
     return {"city": best_city, "in_sindh": True}
 
 
+@app.get("/api/suggest")
+def suggest_places(q: str = ""):
+    from place_search import _FALLBACK
+    q_low = q.strip().lower()
+    if len(q_low) < 2:
+        return {"results": []}
+    results, seen = [], set()
+    for keys, name, district, lat, lon in _FALLBACK:
+        if name in seen:
+            continue
+        if q_low in name.lower() or q_low in district.lower() or any(q_low in k for k in keys):
+            seen.add(name)
+            results.append({"name": name, "district": district, "lat": lat, "lon": lon})
+            if len(results) >= 8:
+                break
+    return {"results": results}
+
 @app.get("/api/place")
 def get_place_data(
     q: str = "Karachi",
