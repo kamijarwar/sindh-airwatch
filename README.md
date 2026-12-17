@@ -1,94 +1,105 @@
-# sindh-airwatch
-# 🌤️ Sindh AirWatch — Hyper-Local Air Quality & ML Forecasting Platform
+# Sindh AirWatch
 
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.125-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Scikit-Learn](https://img.shields.io/badge/ML-Random_Forest-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-Sindhi_%7C_Urdu_%7C_Roman_Urdu_%7C_English-0f766e?style=for-the-badge)
+AI-powered air quality monitoring, weather tracking, and forecasting web application for cities, towns, and GPS locations across Sindh, Pakistan.
 
-**Sindh AirWatch** is an end-to-end climate-tech and machine learning web application built to deliver real-time Air Quality Index (US AQI), live weather telemetry, and next-day AI pollution forecasts across **Sindh, Pakistan** — accessible to everyday citizens in **Sindhi (`سنڌي`)**, **Urdu (`اردو`)**, **Roman Urdu**, and **English**.
+- **Live App:** https://sindh-airwatch-pk.vercel.app
+- **GitHub Repository:** https://github.com/kamijarwar/sindh-airwatch
 
 ---
 
-## 🎯 The Problem & Vision
+## Overview
 
-Air pollution across Sindh (from industrial Karachi to agricultural and desert districts like Nawabshah, Sukkur, Mirpur Khas, and Mithi) poses a daily health risk. However, existing global air quality apps suffer from three major gaps:
-1. **Language Barrier:** Almost all platforms are English-only, leaving millions of Sindhi and Urdu speakers without actionable health guidance.
-2. **Sensor Deserts:** Ground sensors exist mostly in Karachi, leaving interior Sindh districts blind to real-time air quality.
-3. **Raw Numbers Without Guidance:** Showing "AQI 145" does not tell a parent, motorcyclist, or asthma patient what immediate action to take.
-
-**Sindh AirWatch solves all three** by combining live ground sensors, satellite telemetry, custom local Random Forest ML models, and native RTL localization into a fast, weather-grade interface.
+Sindh AirWatch provides real-time air quality index (AQI), weather telemetry, 24-hour and 7-day forecasts, 30-day trend history, city rankings, and health advisories across Sindh. The interface supports **Urdu (default)**, **Sindhi**, **Roman Urdu**, and **English**, with automatic Right-to-Left (RTL) layout switching for Urdu and Sindhi.
 
 ---
 
-## ✨ Key Features
+## Tech Stack & Architecture
 
-- **🌐 4-Language Native Localization (Full RTL & LTR):** Instant switching between **Urdu (`اردو`)**, **Sindhi (`سنڌي`)**, **Roman Urdu**, and **English** with automatic right-to-left layout adaptation.
-- **🤖 Hybrid Data + Local ML Engine:**
-  - Pulls live ground-level PM2.5 readings from **OpenAQ** stations when available.
-  - Seamlessly fuses real-time satellite air quality and meteorology from **Open-Meteo** for complete Sindh coverage.
-  - Predicts **Tomorrow's AQI** using **26 custom-trained Random Forest ML models** (`city_models/*.joblib`) tailored to Sindh's cities.
-- **🩺 Actionable 4-Card Health Guidance:** Translates US AQI levels into clear, localized precautions for **Masks**, **Outdoor Exercise**, **Kids / Elderly / Asthma**, and **Home Ventilation**.
-- **🏆 Live 20-City Sindh Ranking:** Real-time leaderboard ranking Sindh cities from cleanest to most polluted with one-click inspection.
-- **📈 72-Hour & 30-Day Historical Trends:** Interactive SVG trend charts highlighting cleanest hours and peak pollution windows.
-- **📍 1-Click Cities & Browser GPS:** Instant access to 18+ major Sindh cities or automatic nearest-city detection via geolocation.
-- **🌌 Dynamic Ambient Sky & Glassmorphic UI:** Real-time day/night sky themes, animated clouds/stars/haze, and a semi-circle US AQI gauge.
+- **Frontend:** React (frontend/src/App.jsx, frontend/src/index.css, frontend/index.html)
+- **Backend API:** FastAPI (api.py, place_search.py)
+- **Machine Learning & Data Processing:** Python, Pandas, NumPy, Scikit-learn, XGBoost, Random Forest
+- **External Data Sources:** Open-Meteo and OpenAQ APIs
+- **Deployment:** Vercel (frontend / web deployment), GitHub (kamijarwar/sindh-airwatch)
 
----
+### Key API Endpoints (api.py)
 
-## 🏗️ System Architecture
-
-```text
-┌─────────────────────────┐      ┌──────────────────────────┐
-│   OpenAQ Ground API     │      │   Open-Meteo Satellite   │
-│  (Live PM2.5 Sensors)   │      │  (AQI + Weather + 30d)   │
-└────────────┬────────────┘      └────────────┬─────────────┘
-             │                                │
-             └───────────────┬────────────────┘
-                             ▼
-             ┌───────────────────────────────┐
-             │       FastAPI Backend         │
-             │  • US EPA PM2.5 → AQI Engine  │
-             │  • 26 Random Forest Models    │
-             │  • Fuzzy Sindh Place Search   │
-             └───────────────┬───────────────┘
-                             │ REST JSON (/api/*)
-                             ▼
-             ┌───────────────────────────────┐
-             │     React + Vite Frontend     │
-             │  • 4-Language RTL/LTR Engine  │
-             │  • Dynamic Sky & Gauge UI     │
-             └───────────────────────────────┘
-```
+- GET /api/health - Backend health status check
+- GET /api/cities - Supported Sindh cities list
+- GET /api/nearest - Nearest Sindh city lookup from latitude/longitude
+- GET /api/suggest - Live search suggestions across towns, districts, and cities
+- GET /api/place - Current AQI/weather, 24-hour critical forecast highlights, and 7-day daily forecast (daily_7d)
+- GET /api/ranking - City AQI rankings across Sindh
+- GET /api/trends - 24-hour, 7-day, and 30-day trend datasets
 
 ---
 
-## 🏙️ Trained ML Model Coverage (26 Locations)
+## Work Completed (A to Z)
 
-`Karachi` • `Hyderabad` • `Sukkur` • `Larkana` • `Mirpur Khas` • `Nawabshah` • `Jacobabad` • `Khairpur` • `Dadu` • `Thatta` • `Badin` • `Sanghar` • `Shikarpur` • `Ghotki` • `Jamshoro` • `Umerkot` • `Mithi` • `Tando Allahyar` • `Tando Adam` • `Tando Muhammad Khan` • `Kotri` • `Matiari` • `Sehwan` • `Chhor` • `Kandhkot` • `Kashmore`
+1. **Multi-Language Localization & Default Urdu:**
+   - Set default UI language to Urdu (ur) in frontend/src/App.jsx.
+   - Added localized strings across navigation, temperature unit toggles (C / F), alert banners (Severe Air Quality Alert, Unhealthy Air for Sensitive Groups, Extreme Heatwave Alert), student and asthma/sensitive group advisories, 24-hour clear status messages, and 7-day weekday names (Mon-Sun) in Urdu, Sindhi, Roman Urdu, and English.
+   - Configured document.documentElement.dir (rtl / ltr) and .rtl body styling dynamically on language change.
+
+2. **RTL & Typography Polish:**
+   - Wrapped wind speed readouts (km/h) in an LTR span element so numbers and units do not flip in RTL mode.
+   - Added a thin, sleek custom scrollbar in frontend/src/index.css.
+
+3. **UI Icons & Visual Polish:**
+   - Replaced text/letter placeholders in health advice cards with custom inline SVG icons.
+   - Added 24-hour critical forecast highlighting, health and weather alerts, 24h / 7d / 30d trend views, live search suggestions, and Auto-GPS location detection with Karachi fallback.
+
+4. **Workspace Cleanup & Git Setup:**
+   - Removed 20 zero-byte junk files from the project root.
+   - Initialized Git in Karachi_air_watch_new, linked https://github.com/kamijarwar/sindh-airwatch.git, fetched origin/main, aligned branch main, and pushed updates.
 
 ---
 
-## 🚀 Quick Local Setup
+## Errors Encountered & Fixes Applied
 
-### 1. Start the FastAPI Backend
-```bash
-pip install -r requirements.txt
-uvicorn api:app --reload --port 8000
-```
+1. **fatal: not a git repository (or any of the parent directories): .git**
+   - Cause: Git commands were run before initializing a repository in the project folder.
+   - Fix: Ran git init, added remote origin https://github.com/kamijarwar/sindh-airwatch.git, fetched origin, ran git reset origin/main, and set branch main.
 
-### 2. Start the React Frontend
-```bash
+2. **re.PatternError: bad escape \u and SyntaxError: unterminated triple-quoted string literal**
+   - Cause: Backslash and Unicode escape sequences inside inline CMD Python string replacements caused regex escape and quote parsing errors.
+   - Fix: Applied targeted .replace() updates directly on frontend/src/App.jsx with clean escaping and verified line-by-line output.
+
+3. **remote: Permission to kamijarwar/sindh-airwatch.git denied to hasnainsainch. (HTTP 403)**
+   - Cause: Windows Credential Manager was using an older GitHub account (hasnainsainch) instead of kamijarwar.
+   - Fix: Updated remote URL to https://kamijarwar@github.com/kamijarwar/sindh-airwatch.git, deleted cached credentials via cmdkey /delete:git:https://github.com, and completed browser login for kamijarwar.
+
+4. **warning: in the working copy of frontend/src/index.css, LF will be replaced by CRLF**
+   - Cause: Line-ending difference between LF and CRLF on Windows when staging index.css.
+   - Fix: Normal Git line-ending notice on Windows; staging and commit 0d4dc57 completed without error.
+
+5. **ModuleNotFoundError: No module named fastapi**
+   - Cause: Running uvicorn outside the project virtual environment or in an environment missing fastapi.
+   - Fix: Run commands using venv\Scripts\python.exe or install project dependencies inside venv.
+
+---
+
+## Commit & Deployment Log
+
+- **Latest Frontend Push (0d4dc57):** UI polish, SVG health icons, full Urdu/Sindhi translations, default Urdu pushed to origin/main (https://github.com/kamijarwar/sindh-airwatch).
+- **Pending Local Modifications:** api.py, place_search.py, frontend/index.html, README.md, and frontend/public/sitemap.xml remain in the working tree for separate review or commit.
+- **Live Verification:** Open https://sindh-airwatch-pk.vercel.app after Vercel completes its build and press Ctrl + Shift + R to hard-refresh cached assets.
+
+---
+
+## Local Setup & Commands
+
+### Backend (FastAPI)
+
+venv\Scripts\python.exe -m uvicorn api:app --reload
+
+### Frontend (React)
+
 cd frontend
 npm install
 npm run dev
-```
-Open **`http://localhost:5173`** in your browser.
 
----
+### Push Frontend Updates to GitHub
 
-## 👨‍💻 Author
-
-**Kamran Ali Jarwar (Kami Jarwar)**  
-*Information Technology & Machine Learning Developer — Sindh, Pakistan*
+git add frontend/src/App.jsx frontend/src/index.css
+git commit -m "UI polish, SVG health icons, full Urdu/Sindhi translations, default Urdu"
+git push origin main
