@@ -824,9 +824,9 @@ export default function App() {
     if (aqi >= 151) {
       return {
         level: "danger",
-        title: `Severe Air Quality Alert (AQI ${Math.round(aqi)})`,
-        students: "Avoid outdoor sports and recess. Wear an N95/KN95 mask outside.",
-        asthma: "Keep inhalers ready, stay indoors with windows closed.",
+        title: lang===`ur`?`شدید فضائی آلودگی کا الرٹ (AQI ${Math.round(aqi)})`:lang===`sd`?`شديد فضائي گدلاڻ جو الرٽ (AQI ${Math.round(aqi)})`:lang===`ru`?`Shadeed Fazaai Aaloodgi Alert (AQI ${Math.round(aqi)})`:`Severe Air Quality Alert (AQI ${Math.round(aqi)})`,
+        students: lang===`ur`?`باہر کھیل اور بریک سے گریز کریں۔ باہر N95/KN95 ماسک پہنیں۔`:lang===`sd`?`ٻاهر راند روند کان پاسو ڪريو. ٻاهر N95/KN95 ماسڪ پائين.`:lang===`ru`?`Bahar khel aur recess se guraiz karein. Bahar N95/KN95 mask pehnein.`:`Avoid outdoor sports and recess. Wear an N95/KN95 mask outside.`,
+        asthma: lang===`ur`?`انہیلر تیار رکھیں، کھڑکیاں بند کر کے گھر کے اندر رہیں۔`:lang===`sd`?`انهيلر تيار رکو، دريون بند ڪري گهر اندر رهو.`:lang===`ru`?`Inhaler tayyar rakhein, khirkiyan band kar ke ghar ke andar rahein.`:`Keep inhalers ready, stay indoors with windows closed.`,
       };
     }
     if (aqi >= 101) {
@@ -840,9 +840,9 @@ export default function App() {
     if (temp >= 40) {
       return {
         level: "heat",
-        title: `Extreme Heatwave Alert (${Math.round(temp)}°C)`,
-        students: "Stay hydrated, avoid direct sun between 11 AM and 4 PM.",
-        asthma: "Rest in cool shaded areas and drink ORS/water frequently.",
+        title: lang===`ur`?`شدید گرمی (ہیٹ ویو) کا الرٹ (${Math.round(temp)}°C)`:lang===`sd`?`شديد گرمي (هيٽ ويو) جو الرٽ (${Math.round(temp)}°C)`:lang===`ru`?`Shadeed Garmi (Heatwave) Alert (${Math.round(temp)}°C)`:`Extreme Heatwave Alert (${Math.round(temp)}°C)`,
+        students: lang===`ur`?`پانی زیادہ پیئیں، صبح 11 سے شام 4 بجے تک دھوپ سے بچیں۔`:lang===`sd`?`پاڻي وڌيڪ پيئو، صبح 11 کان شام 4 تائين اس کان بچو.`:lang===`ru`?`Paani zyada piyen, subah 11 se shaam 4 baje tak dhoop se bachein.`:`Stay hydrated, avoid direct sun between 11 AM and 4 PM.`,
+        asthma: lang===`ur`?`ٹھنڈی سایہ دار جگہ پر آرام کریں اور بار بار پانی/ORS پیئیں۔`:lang===`sd`?`ٿڌي ڇانو ۾ آرام ڪريو ۽ بار بار پاڻي/ORS پيئو.`:lang===`ru`?`Thandi saya-daar jagah par aaram karein aur bar bar paani/ORS piyen.`:`Rest in cool shaded areas and drink ORS/water frequently.`,
       };
     }
     return null;
