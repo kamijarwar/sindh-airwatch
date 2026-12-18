@@ -153,7 +153,7 @@ def fetch_weather(lat, lon):
                 params={
                     "latitude": lat,
                     "longitude": lon,
-                    "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m",
+                    "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
                     "hourly": "precipitation_probability",
                     "forecast_days": 1,
                     "timezone": "Asia/Karachi",
@@ -170,6 +170,8 @@ def fetch_weather(lat, lon):
             "feels": cur.get("apparent_temperature"),
             "hum": cur.get("relative_humidity_2m"),
             "wind": cur.get("wind_speed_10m"),
+            "weather_code": cur.get("weather_code"),
+            "is_day": cur.get("is_day"),
             "rain": max(next6) if next6 else None,
         }
 
@@ -235,6 +237,74 @@ def fetch_strip(lat, lon):
     return cached(("strip", round(lat, 3), round(lon, 3)), 1800, _load)
 
 
+def fetch_daily_7d(lat, lon):
+    def _load():
+        try:
+            wx = requests.get(
+                WX_URL,
+                params={
+                    "latitude": lat,
+                    "longitude": lon,
+                    "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+                    "forecast_days": 7,
+                    "timezone": "Asia/Karachi",
+                },
+                timeout=20,
+            ).json()
+            daily = wx.get("daily") or {}
+            dates = daily.get("time") or []
+            if not dates:
+                return []
+
+            # Daily AQI (Open-Meteo AQ 5 din tak forecast deta hai; baqi din safely None rahenge)
+            aqi_by_day = {}
+            try:
+                aq = requests.get(
+                    API_URL,
+                    params={
+                        "latitude": lat,
+                        "longitude": lon,
+                        "hourly": "us_aqi",
+                        "forecast_days": 5,
+                        "timezone": "Asia/Karachi",
+                    },
+                    timeout=15,
+                ).json()
+                if "hourly" in aq and "time" in aq["hourly"]:
+                    adf = pd.DataFrame(aq["hourly"])
+                    adf["date"] = adf["time"].str.slice(0, 10)
+                    grouped = adf.dropna(subset=["us_aqi"]).groupby("date")["us_aqi"].mean()
+                    aqi_by_day = {d: int(round(v)) for d, v in grouped.items()}
+            except Exception:
+                pass
+
+            wcodes = daily.get("weather_code") or []
+            tmaxs = daily.get("temperature_2m_max") or []
+            tmins = daily.get("temperature_2m_min") or []
+            rains = daily.get("precipitation_probability_max") or []
+
+            rows = []
+            for i, d_str in enumerate(dates):
+                dt = datetime.strptime(d_str, "%Y-%m-%d")
+                rows.append(
+                    {
+                        "date": d_str,
+                        "day": dt.strftime("%a"),
+                        "temp_max": int(round(tmaxs[i])) if i < len(tmaxs) and tmaxs[i] is not None else None,
+                        "temp_min": int(round(tmins[i])) if i < len(tmins) and tmins[i] is not None else None,
+                        "weather_code": int(wcodes[i]) if i < len(wcodes) and wcodes[i] is not None else 3,
+                        "rain": int(round(rains[i])) if i < len(rains) and rains[i] is not None else None,
+                        "aqi": aqi_by_day.get(d_str),
+                    }
+                )
+            return rows
+        except Exception:
+            return []
+
+    res = cached(("daily7", round(lat, 3), round(lon, 3)), 1800, _load)
+    return res if res else (_load() or [])
+
+
 def fetch_hourly_history(lat, lon):
     def _load():
         r = requests.get(
@@ -297,6 +367,7 @@ def suggest_places(q: str = ""):
             if len(results) >= 8:
                 break
     return {"results": results}
+
 
 @app.get("/api/place")
 def get_place_data(
@@ -364,13 +435,14 @@ def get_place_data(
         except Exception:
             return None
 
-    with ThreadPoolExecutor(max_workers=5) as ex:
+    with ThreadPoolExecutor(max_workers=6) as ex:
         f_model = ex.submit(load_model)
         f_wx = ex.submit(fetch_weather, plat, plon)
         f_near6 = ex.submit(load_sensors, 6)
         f_near_req = ex.submit(load_sensors, max_hours) if max_hours != 6 else f_near6
         f_tom = ex.submit(load_tomorrow)
         f_strip = ex.submit(fetch_strip, plat, plon)
+        f_daily = ex.submit(fetch_daily_7d, plat, plon)
 
         m = f_model.result()
         w = f_wx.result() or {}
@@ -378,6 +450,7 @@ def get_place_data(
         near_req = f_near_req.result() or []
         tom = f_tom.result()
         strip = f_strip.result() or []
+        daily_7d = f_daily.result() or []
 
     if len(near6) >= 2:
         med = statistics.median([s["pm25"] for s in near6[:3]])
@@ -418,12 +491,15 @@ def get_place_data(
             "hum": round(w["hum"]) if w.get("hum") is not None else None,
             "wind": round(w["wind"]) if w.get("wind") is not None else None,
             "rain": round(rain) if rain is not None else None,
+            "weather_code": w.get("weather_code"),
+            "is_day": w.get("is_day"),
             "source_type": source_type,
             "sensor_count": sensor_count,
             "one_sensor": one_sensor,
         },
         "tomorrow": tom,
         "hourly_24h": strip,
+        "daily_7d": daily_7d,
         "sensors": near_req,
         "sensors_old_count": old_count,
     }
