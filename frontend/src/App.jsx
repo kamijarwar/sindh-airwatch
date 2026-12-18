@@ -204,7 +204,7 @@ const TEXT = {
       storm: "طوفان ۽ گجگوڙ",
     },
     feels: "محسوس گرمي",
-    hum: "هوا ميں نمي",
+    hum: "گھم (نمی)",
     wind: "هوا جي رفتار",
     rain: "برسات جو امڪان",
     forecast7Title: "ايندڙ 7 ڏينهن جي اڳڪٿي",
@@ -921,11 +921,11 @@ export default function App() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          loadPlace(lang==="sd"?"?????? ????":lang==="ur"?"???? ??????":lang==="ru"?"Meri Location":"My Location",
+          loadPlace("My Location", {
             lat: pos.coords.latitude,
             lon: pos.coords.longitude,
-            name: lang==="sd"?"?????? ????":lang==="ur"?"???? ??????":lang==="ru"?"Meri Location":"My Location",
-            district: lang==="sd"?"??? GPS":lang==="ur"?"??? GPS":"Auto GPS",
+            name: "My Location",
+            district: "Auto GPS",
           });
         },
         () => loadPlace("Karachi"),
