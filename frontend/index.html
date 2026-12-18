@@ -1,43 +1,53 @@
 <!doctype html>
-<html lang="ur" dir="rtl">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sindh AirWatch — سندھ ایئر واچ | Live AQI & AI Weather</title>
+
+    <!-- Primary SEO Meta Tags -->
+    <title>Sindh AirWatch — سندھ ایئر واچ | Live AQI & AI Weather Forecast</title>
     <meta
       name="description"
-      content="Live Air Quality Index (AQI), PM2.5 monitoring, and AI-powered weather forecasting for Karachi, Hyderabad, Sukkur, Nawabshah, Mirpur Khas, and 20+ cities across Sindh, Pakistan."
+      content="Sindh AirWatch is an AI-powered Air Quality Index (AQI), PM2.5, and weather forecasting platform for 20+ cities across Sindh, Pakistan, developed by Kamran Ali Jarwar."
+    />
+    <meta name="author" content="Kamran Ali Jarwar" />
+    <meta
+      name="keywords"
+      content="Sindh AirWatch, Kamran Ali Jarwar, Karachi AQI, Sindh AQI, Hyderabad AQI, Mirpurkhas AQI, Pakistan Air Quality, AI Weather Forecast"
     />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <!-- Site Name for Google & Social Previews -->
-    <meta property="og:site_name" content="Sindh AirWatch" />
-    <meta property="og:title" content="Sindh AirWatch — سندھ ایئر واچ | Live AQI & AI Weather" />
+    <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://sindh-airwatch-pk.vercel.app/" />
+    <meta property="og:title" content="Sindh AirWatch — Live AQI & AI Weather Forecast" />
+    <meta
+      property="og:description"
+      content="Live Air Quality Index (AQI), PM2.5, and AI-powered weather forecasting for 20+ cities across Sindh, Pakistan. Built by Kamran Ali Jarwar."
+    />
 
-    <!-- Structured Data (Google ko clear batane ke liye ke yeh AQI app hai, watch nahi) -->
+    <!-- Structured Data (JSON-LD) for Google Search & AI Overview -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
+        "@type": "WebApplication",
         "name": "Sindh AirWatch",
-        "alternateName": ["Sindh AirWatch AI", "سندھ ایئر واچ"],
-        "url": "https://sindh-airwatch-pk.vercel.app/",
-        "description": "Live Air Quality Index (AQI), PM2.5 monitoring, and AI weather forecasting web application for cities across Sindh, Pakistan."
+        "alternateName": "سندھ ایئر واچ",
+        "url": "https://sindh-airwatch-pk.vercel.app",
+        "description": "Live Air Quality Index (AQI), PM2.5, and AI-powered weather forecasting for Karachi, Hyderabad, Mirpur Khas, Sukkur, Nawabshah, and 20+ cities across Sindh, Pakistan.",
+        "applicationCategory": "WeatherApplication",
+        "operatingSystem": "Web",
+        "author": {
+          "@type": "Person",
+          "name": "Kamran Ali Jarwar",
+          "sameAs": [
+            "https://www.linkedin.com/in/kamran-ali-jarwar-1860a1391"
+          ]
+        }
       }
     </script>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-  </head>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>html[lang="sd"],html[lang="sd"] *{font-family:"Noto Naskh Arabic",Tahoma,sans-serif !important;}</style>
+</head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
