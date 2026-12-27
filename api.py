@@ -428,11 +428,12 @@ def get_place_data(
             return None
         try:
             return cached(
-                ("tom", matched_city or "", round(plat, 3), round(plon, 3)),
+                ("tom", now_pkt().date().isoformat(), matched_city or "", round(plat, 3), round(plon, 3)),
                 1800,
-                lambda: city_tomorrow(matched_city, plat, plon),
+                lambda: city_tomorrow(matched_city, plat, plon, include_weather=False),
             )
-        except Exception:
+        except Exception as exc:
+            print("Forecast unavailable:", matched_city, type(exc).__name__, flush=True)
             return None
 
     with ThreadPoolExecutor(max_workers=6) as ex:
@@ -451,6 +452,14 @@ def get_place_data(
         tom = f_tom.result()
         strip = f_strip.result() or []
         daily_7d = f_daily.result() or []
+
+    # Both dashboard cards must show the same city model for the target date.
+    if tom and tom.get("source") == "local_rf":
+        daily_7d = [dict(day, aqi=tom["tomorrow_aqi"], source="local_rf")
+                    if day.get("date") == tom["target_date"] else day for day in daily_7d]
+        for day in daily_7d:
+            if day.get("date") == tom["target_date"]:
+                tom = dict(tom, **{key: day.get(key) for key in ("rain", "temp_max", "temp_min")})
 
     if len(near6) >= 2:
         med = statistics.median([s["pm25"] for s in near6[:3]])
